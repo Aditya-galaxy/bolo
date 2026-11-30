@@ -55,7 +55,10 @@ export default function App() {
       await speak(t.reply, t.languageCode || "hi-IN");
       setPhase("idle");
     } catch (e) {
-      setError(`Sorry, that didn't work: ${(e as Error).message}`);
+      const msg = (e as Error).message;
+      // Show people a plain sentence, not a server error.
+      setError(/busy|in time/i.test(msg) ? `Sorry, ${msg.charAt(0).toLowerCase()}${msg.slice(1)}` : "Sorry, that didn't work. Please try again.");
+      console.error(e);
       setPhase("idle");
     }
   }

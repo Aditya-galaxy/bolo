@@ -16,8 +16,9 @@ export type Turn = {
   confirmed: boolean; // the speaker said yes to a read-back
 };
 
-let model: GenerativeModel | undefined;
-const MODEL = "gemini-3.5-flash";
+const models = new Map<string, GenerativeModel>();
+// Gemini Flash first; when it is rate-limited (429), Flash-Lite has its own quota and still hears audio.
+const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 
 function schema(task: Task) {
   return Schema.object({
@@ -39,16 +40,20 @@ function schema(task: Task) {
   });
 }
 
-function getModel(task: Task): GenerativeModel {
-  if (model) return model;
+function getModel(task: Task, name: string): GenerativeModel {
+  const cached = models.get(name);
+  if (cached) return cached;
   const ai = getAI(firebase(), { backend: new AgentPlatformBackend("global") });
-  model = getGenerativeModel(ai, {
-    model: MODEL,
+  const model = getGenerativeModel(ai, {
+    model: name,
     systemInstruction: task.instructions,
     generationConfig: { responseMimeType: "application/json", responseSchema: schema(task) },
   });
+  models.set(name, model);
   return model;
 }
+
+const busy = (e: unknown) => /\b429\b|resource exhausted|quota/i.test(String((e as Error)?.message ?? e));
 
 /**
  * Sends one recording plus the conversation so far. Gemini hears the audio directly, so any Indian language (or a
@@ -64,11 +69,22 @@ export async function understand(task: Task, wavBase64: string, history: Turn[],
     `Conversation so far:\n${so || "(none: this is the first thing they said)"}\n\nFields filled so far: ${known}\n${budget}\n` +
     "Listen to the new recording, update every field you can (keep earlier values unless corrected), and decide what to say back.";
   // A request that never answers (a network drop, an App Check hiccup) must not leave the screen on "Understanding".
-  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("no answer in time, please try again")), 40000));
-  const res = await Promise.race([getModel(task).generateContent([
-    { type: "text", text: prompt },
-    { type: "inlineData", inlineData: { mimeType: "audio/wav", data: wavBase64 } },
-  ]), timeout]);
+  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("no answer in time, please try again")), 60000));
+  const parts = [
+    { type: "text" as const, text: prompt },
+    { type: "inlineData" as const, inlineData: { mimeType: "audio/wav", data: wavBase64 } },
+  ];
+  // Rate limits are normal under load: wait briefly and retry, then fall back to the lighter model.
+  const attempt = async () => {
+    let last: unknown;
+    for (const [i, name] of [MODELS[0], MODELS[0], MODELS[1], MODELS[1]].entries()) {
+      try { return await getModel(task, name).generateContent(parts); }
+      catch (e) { last = e; if (!busy(e)) throw e; await new Promise((r) => setTimeout(r, 1200 * (i + 1))); }
+    }
+    console.error(last);
+    throw new Error("Bolo is very busy right now. Please try again in a minute.");
+  };
+  const res = await Promise.race([attempt(), timeout]);
   const t = JSON.parse(res.response.text()) as Turn;
   t.fields = { ...(history[history.length - 1]?.fields ?? {}), ...Object.fromEntries(Object.entries(t.fields ?? {}).filter(([, v]) => v && v.trim())) };
   return t;
