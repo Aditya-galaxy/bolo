@@ -157,3 +157,42 @@ Include two sample recordings, one Hindi and one Tamil, so the flow can be demoe
   - intake time per patient;
   - how often doctors change the summary;
   - how often patients confirm it on the first read-back.
+
+### Final text for the form (50–500 words; due 27 Nov)
+
+Who benefits, and roughly how many:
+- Patients: anyone who can describe their problem better in their own language than in an English form. Only about one
+  in ten Indians speaks English (Census 2011), so that is most patients at government health centres, small clinics and
+  telemedicine calls.
+- Where they are: India's public system alone has about 1.86 lakh Ayushman Arogya Mandirs, and eSanjeevani crossed 50
+  crore teleconsultations in September 2026. Every one of those visits starts with someone explaining what's wrong.
+- Families: a son or daughter speaking for an elderly parent, and caregivers who can't be in the room.
+- Doctors and nurses: they spend less of a short visit on history-taking and get a clear summary instead.
+
+A realistic first step is one district hospital OPD or a few primary health centres, covering a few thousand patients
+a month. Telemedicine is next, where the summary is ready before the doctor joins the call.
+
+What changes for them:
+- The patient says everything once, in their own words, while they wait, instead of rushing through it under pressure.
+- The doctor opens the visit already knowing the main problem, how long, how bad, and anything else mentioned, with the
+  patient's own words alongside.
+- Emergencies are flagged straight away. Fixed rules catch chest pain or trouble breathing and send the person to care
+  before they reach the queue.
+
+How we'd know it worked:
+- History-taking time per visit drops: timed in a pilot, before and after.
+- Doctors rarely need to correct the summary: we track how often they change it.
+- Patients confirm the read-back the first time, and the share who need help to use Bolo falls week by week.
+- Warning signs reach care faster: the time from the red card to being seen.
+- The doctors and staff want to keep using it after the pilot.
+
+The main risk: a wrong summary is worse than none. Voice recognition can mishear in a noisy clinic, and an AI can be
+too fluent. Bolo is built around that risk:
+- it reads every summary back and waits for "haan";
+- it asks again when the audio is unclear;
+- it never fills a field from something that wasn't said;
+- the doctor always sees the patient's exact words next to the summary;
+- emergencies are decided by fixed rules, never by the model;
+- it never diagnoses or suggests medicines, so it stays a tool for being heard, not a doctor.
+
+The second risk is trust and privacy with health data. Recordings are used only for that turn and never stored.

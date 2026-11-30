@@ -1,0 +1,19 @@
+# The "friend test" on every push: a clean checkout, no .env, `docker compose up`, and port 3000 must show Bolo.
+name: docker compose up
+on: [push, workflow_dispatch]
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the app with no keys
+        run: docker compose up -d --build
+      - name: Port 3000 shows Bolo, not a default server page
+        run: |
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/ -o page.html && break; sleep 2; done
+          grep -q "<title>Bolo</title>" page.html
+          js=$(grep -o '/assets/[^"]*\.js' page.html | head -1)
+          curl -fs "http://localhost:3000$js" | grep -q "Key not set"
+          echo "Bolo is up on port 3000"
+      - name: Unit tests
+        run: npm ci && npm test

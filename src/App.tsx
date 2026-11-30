@@ -2,10 +2,13 @@ import { useRef, useState } from "react";
 import { Recorder, speak, toBase64, toWav } from "./lib/audio.ts";
 import { warningSigns } from "./lib/flags.ts";
 import type { RedFlag } from "./lib/symptoms.ts";
+import { firebaseConfigured } from "./lib/firebase.ts";
 import { understand, type Turn } from "./lib/understand.ts";
 import { intake as task } from "./task.ts";
 
 type Phase = "idle" | "listening" | "thinking" | "speaking";
+
+const NO_KEYS = "Voice AI isn't set up in this build: no Firebase keys were added. Copy .env.example to .env and rebuild, or try the live version at bolo-app.web.app.";
 
 const REPEAT = { hi: "माफ़ कीजिए, फिर से बोलिए, थोड़ा पास से।", en: "Sorry, please say it again, a little closer to the phone." };
 
@@ -27,6 +30,8 @@ export default function App() {
   const asked = turns.filter((t) => !t.readyToConfirm).length - (turns.length ? 1 : 0);
 
   async function handle(wav: Blob) {
+    // A build without keys (for example `docker compose up` with no .env) still opens; voice AI says it isn't set up.
+    if (!firebaseConfigured) { setError(NO_KEYS); setPhase("idle"); return; }
     setPhase("thinking");
     try {
       const t = await understand(task, await toBase64(wav), turns, Math.max(0, asked));
@@ -89,6 +94,8 @@ export default function App() {
           {flags.map((f) => <p key={f.id}><b>{f.label}.</b> {f.advice}</p>)}
         </section>
       )}
+
+      {!firebaseConfigured && <p className="setup">Key not set: voice AI is off in this build. The live version is at <a href="https://bolo-app.web.app">bolo-app.web.app</a>.</p>}
 
       {!turns.length && !done && (
         <section className="hero">
