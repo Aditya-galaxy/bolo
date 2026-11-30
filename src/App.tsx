@@ -8,7 +8,7 @@ import { intake as task } from "./task.ts";
 
 type Phase = "idle" | "listening" | "thinking" | "speaking";
 
-const NO_KEYS = "Voice AI isn't set up in this build: no Firebase keys were added. Copy .env.example to .env and rebuild, or try the live version at bolo-app.web.app.";
+const NO_KEYS = "Voice AI isn't set up in this build: no Firebase keys were added. Copy .env.example to .env and rebuild, or try the live version at bolohealth.web.app.";
 
 const REPEAT = { hi: "माफ़ कीजिए, फिर से बोलिए, थोड़ा पास से।", en: "Sorry, please say it again, a little closer to the phone." };
 
@@ -98,7 +98,7 @@ export default function App() {
         </section>
       )}
 
-      {!firebaseConfigured && <p className="setup">Key not set: voice AI is off in this build. The live version is at <a href="https://bolo-app.web.app">bolo-app.web.app</a>.</p>}
+      {!firebaseConfigured && <p className="setup">Key not set: voice AI is off in this build. The live version is at <a href="https://bolohealth.web.app">bolohealth.web.app</a>.</p>}
 
       {!turns.length && !done && (
         <section className="hero">

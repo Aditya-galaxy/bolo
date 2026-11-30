@@ -58,7 +58,7 @@ need care. With voice, a 70-year-old grandmother, a daily-wage worker and a firs
 with no training. There is nothing to read and nothing to type: you speak, Bolo listens and asks back like a nurse
 would, and the doctor finally hears the whole story.
 
-An early version already works at https://bolo-app.web.app in Hindi and Tamil.
+An early version already works at https://bolohealth.web.app in Hindi and Tamil.
 
 ## Prompt
 

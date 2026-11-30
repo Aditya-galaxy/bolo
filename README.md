@@ -46,7 +46,7 @@ With Docker (one command, no keys needed):
 docker compose up --build    # then open http://localhost:3000
 ```
 
-Without keys the app opens and shows "Key not set" for voice AI. The live version at https://bolo-app.web.app has
+Without keys the app opens and shows "Key not set" for voice AI. The live version at https://bolohealth.web.app has
 voice AI switched on. To switch it on locally, copy `.env.example` to `.env` with your own Firebase project, then run
 the same command.
 
