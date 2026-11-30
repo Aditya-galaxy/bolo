@@ -40,6 +40,18 @@ Swap that file and the same voice loop serves another job, such as voice bookkee
 
 ## Run it
 
+With Docker (one command, no keys needed):
+
+```bash
+docker compose up --build    # then open http://localhost:3000
+```
+
+Without keys the app opens and shows "Key not set" for voice AI. The live version at https://bolo-app.web.app has
+voice AI switched on. To switch it on locally, copy `.env.example` to `.env` with your own Firebase project, then run
+the same command.
+
+Without Docker:
+
 ```bash
 npm install
 cp .env.example .env.local   # Firebase web config + App Check
