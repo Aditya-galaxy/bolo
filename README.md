@@ -8,7 +8,7 @@ speaks in Hindi, Tamil, Bengali, English or any mix. Bolo:
 - reads back what it understood;
 - hands the doctor one clear page in English, with the patient's own words.
 
-**Live:** https://bolo-app.web.app. Press **Hindi sample** or **Tamil sample** if you'd rather not use the microphone.
+**Live:** https://bolohealth.web.app (also https://bolo-app.web.app). Press **Hindi sample** or **Tamil sample** if you'd rather not use the microphone.
 The samples are fictional.
 
 Built for [India Runs on Voice](https://hackos.scaler.com/wispr/) (Scaler × Wispr Flow), healthcare track.
